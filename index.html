@@ -1,0 +1,780 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>78th Youm e Azadi Mubarak!</title>
+    <!-- Adding the new Poppins and Pacifico fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700&family=Pacifico&family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #0c2b5e;
+            --secondary-color: #1a5d2c;
+            --text-color: #333;
+            --whatsapp-green: #25D366;
+            --whatsapp-dark-green: #128C7E;
+        }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            margin: 0;
+            background-color: #e9ebee;
+        }
+
+        /* --- NEW Main Content Wrapper for Layout --- */
+        #app-content-wrapper {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            /* Padding for ads and ticker is applied here */
+            padding: 150px 20px 80px 20px;
+            box-sizing: border-box;
+        }
+
+        /* --- Ad Banner Styles --- */
+        #top-ad-banner, #bottom-ad-banner {
+            position: fixed;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100%;
+            max-width: 468px; /* Ad width */
+            z-index: 1500; /* Above ticker, below popups */
+            text-align: center;
+        }
+        #top-ad-banner {
+            top: 70px; /* Positioned below the ticker */
+        }
+        #bottom-ad-banner {
+            bottom: 0;
+        }
+
+        /* --- Fullscreen Background and Effects --- */
+        #app-background {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            z-index: -1; display: none; opacity: 0;
+            transition: opacity 1s ease-in; isolation: isolate;
+        }
+        #app-background::before {
+            content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background-image: url('https://i.ibb.co/990YdDDP/Imran-Khan.png');
+            background-size: cover; background-position: center;
+            filter: blur(8px); transform: scale(1.1); z-index: -2;
+        }
+        #fireworks-canvas {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: -1;
+        }
+
+        /* --- Video Splash Screen --- */
+        #video-splash {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            z-index: 4000; background: #000; transition: opacity 1s ease-out;
+        }
+        #splash-video {
+            width: 100%; height: 100%; object-fit: cover;
+        }
+        
+        /* --- Scale & Fade-in Ticker Styles --- */
+        .ticker-wrap {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 60px;
+            z-index: 1000;
+            background-color: rgba(0,0,0,0.2);
+            backdrop-filter: blur(3px);
+            display: none;
+            opacity: 0;
+            transition: opacity 1.5s ease-in;
+        }
+        .ticker {
+            position: relative;
+            width: 100%;
+            height: 100%;
+        }
+        .ticker-item {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Poppins', sans-serif; 
+            text-shadow: 0 2px 5px rgba(0, 0, 0, 0.5);
+            opacity: 0;
+            transform: scale(0.9);
+            pointer-events: none;
+        }
+        .ticker-item.active {
+            animation: scaleFadeIn 5s ease-in-out;
+        }
+        .ticker-avatar {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            margin-right: 15px;
+            border: 2px solid rgba(255, 255, 255, 0.75);
+            object-fit: cover;
+            flex-shrink: 0;
+        }
+        .ticker-text-content {
+            text-align: left;
+            color: #fff;
+        }
+        .ticker-name-phone {
+            font-size: 1.1em;
+            font-weight: 600;
+        }
+        .ticker-message {
+            font-size: 0.9em;
+            font-weight: 400;
+            opacity: 0.85;
+        }
+        
+        @keyframes scaleFadeIn {
+            0% { opacity: 0; transform: scale(0.9); }
+            20% { opacity: 1; transform: scale(1); }
+            80% { opacity: 1; transform: scale(1); }
+            100% { opacity: 0; transform: scale(0.9); }
+        }
+        
+        /* --- Unique Slideshow Frame --- */
+        .slideshow-wrapper {
+            max-width: 550px;
+            width: 100%;
+            position: relative;
+            margin-bottom: 30px;
+            display: none;
+            opacity: 0;
+            transition: opacity 1.5s ease-in;
+        }
+        .slideshow-container {
+            width: 100%;
+            padding-top: 60%; 
+            position: relative;
+            background-color: #fff;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.15);
+            border-radius: 10px;
+            mask-image: url(data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciPgoJPGRlZnM+CgkJPGZpbHRlciBpZD0ibWVzc2UpIj4KCQkJPGZlVHVyYnVsZW5jZSB0eXBlPSJmcmFjdGFsTm9pc2UiIGJhc2VGcmVxdWVuY3k9IjAuMDI1IiBudW1PY3RhdmVzPSI1IiAvPgoJCQk8ZmVDb2xvck1hdHJpeCB2YWx1ZXM9IjAgMCAwIDAgMCAwIDAgMCAwIDAgMCAwIDAgMCAwIDAgMCAwIDEgMCIgLz4KCQk8L2ZpbHRlcj4KCTwvZGVmcz4KCTxyZWN0IHdpZHRoPSIxMDAlIiBoZWlnaHQ9IjEwMCUiIGZpbHRlcj0idXJsKCNtZXNzZSkiIC8+Cjwvc3ZnPg==);
+        }
+        .slideshow-container::before,
+        .slideshow-container::after {
+            content: ''; position: absolute; width: 100%; height: 100%;
+            background-color: #fff; border-radius: 10px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            top: 0; left: 0; z-index: -1;
+        }
+        .slideshow-container::before { transform: rotate(-3deg); }
+        .slideshow-container::after { transform: rotate(2deg); }
+        
+        .slideshow-container img {
+            width: 100%; height: 100%; object-fit: cover;
+            position: absolute; top: 0; left: 0; opacity: 0;
+            animation: fade 28s infinite;
+            border-radius: 10px;
+        }
+        .slideshow-container img:nth-child(1) { animation-delay: 0s; }
+        .slideshow-container img:nth-child(2) { animation-delay: 4s; }
+        .slideshow-container img:nth-child(3) { animation-delay: 8s; }
+        .slideshow-container img:nth-child(4) { animation-delay: 12s; }
+        .slideshow-container img:nth-child(5) { animation-delay: 16s; }
+        .slideshow-container img:nth-child(6) { animation-delay: 20s; }
+        .slideshow-container img:nth-child(7) { animation-delay: 24s; }
+
+        @keyframes fade {
+            0% { opacity: 0; } 5% { opacity: 1; } 14% { opacity: 1; }
+            19% { opacity: 0; } 100% { opacity: 0; }
+        }
+
+        /* --- Main Content Card --- */
+        .container {
+            text-align: center; padding: 40px; border-radius: 15px;
+            background-color: rgba(255, 255, 255, 0.95);
+            max-width: 520px; width: 100%; position: relative;
+            box-sizing: border-box; display: none; opacity: 0;
+            transition: opacity 1.5s ease-in; transition-delay: 0.2s;
+        }
+        
+        .logo-container {
+            width: 100px; height: 100px; border-radius: 50%;
+            margin: -90px auto 20px; overflow: hidden;
+            border: 4px solid #fff; box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            background-color: #fff; position: relative;
+        }
+        .logo-container img {
+            width: 100%; height: 100%; object-fit: cover;
+        }
+
+        h1, h2 { color: var(--primary-color); font-weight: 700; margin-top: 0; }
+        p { color: var(--text-color); font-size: 1.1em; line-height: 1.5; }
+
+        #name-input, #newName-input {
+            padding: 15px; border-radius: 8px; border: 1px solid #ccc;
+            width: 90%; margin-bottom: 20px; font-size: 1em;
+        }
+        
+        .btn {
+            padding: 12px 25px;
+            border-radius: 50px;
+            border: none;
+            background: linear-gradient(45deg, var(--whatsapp-green), var(--whatsapp-dark-green));
+            color: #fff;
+            cursor: pointer;
+            font-size: 1.2em;
+            font-weight: 700;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        .btn img {
+            height: 24px;
+        }
+        .btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        .greeting { animation: fadeIn 1.5s ease-in-out forwards; }
+        .sender-name {
+            font-weight: 700; color: var(--primary-color); font-size: 1.8em;
+            display: block; margin-top: 10px; text-shadow: 1px 1px 3px rgba(0,0,0,0.1);
+            text-transform: uppercase;
+        }
+        .share-prompt { margin-top: 25px; }
+
+        /* --- Pop-up Notification Styles --- */
+        #notification-container {
+            position: fixed;
+            bottom: 80px;
+            right: 20px;
+            z-index: 2000;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+        }
+        .notification {
+            background-color: rgba(0, 0, 0, 0.75);
+            color: #fff;
+            padding: 12px 18px;
+            border-radius: 8px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            font-family: 'Poppins', sans-serif;
+            font-size: 0.9em;
+            margin-top: 10px;
+            animation: pop 4s ease-in-out forwards;
+        }
+        @keyframes pop {
+            0% { opacity: 0; transform: scale(0.8) translateY(10px); }
+            20% { opacity: 1; transform: scale(1) translateY(0); }
+            80% { opacity: 1; transform: scale(1) translateY(0); }
+            100% { opacity: 0; transform: scale(0.8) translateY(-10px); }
+        }
+
+        /* --- Animated Gift Icon & Text --- */
+        .gift-wrapper {
+            position: absolute;
+            top: -30px;
+            right: 20px;
+            z-index: 10;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            cursor: pointer;
+        }
+        .gift-icon-container {
+            width: 60px;
+            height: 60px;
+            background-color: #fff;
+            border-radius: 50%;
+            border: 3px solid #e74c3c;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.15);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: wobble 3s ease-in-out infinite;
+        }
+        .gift-icon-container img {
+            width: 60%;
+            height: 60%;
+        }
+        .gift-text {
+            font-family: 'Pacifico', cursive;
+            color: #e74c3c;
+            margin-top: 8px;
+            font-size: 1em;
+            text-shadow: 1px 1px 2px rgba(255,255,255,0.5);
+            animation: pulse 2.5s ease-in-out infinite;
+        }
+        @keyframes wobble {
+            0%, 100% { transform: rotate(0deg) scale(1); }
+            25% { transform: rotate(5deg) scale(1.05); }
+            50% { transform: rotate(-5deg) scale(1); }
+            75% { transform: rotate(5deg) scale(1.05); }
+        }
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 0.9; }
+            50% { transform: scale(1.05); opacity: 1; }
+        }
+
+        /* --- Campaign Popup Styles --- */
+        #campaign-popup-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.6);
+            z-index: 3500;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        #campaign-popup {
+            background: #fff;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            max-width: 500px;
+            width: 90%;
+            text-align: center;
+            font-family: 'Poppins', sans-serif;
+            transform: scale(0.95);
+            transition: transform 0.3s ease;
+            position: relative;
+        }
+        #campaign-popup.active { transform: scale(1); }
+        #campaign-popup-overlay.active { display: flex; opacity: 1; }
+        #campaign-popup h3 {
+            font-size: 1.8em;
+            color: var(--primary-color);
+            margin-top: 0;
+        }
+        #campaign-popup p {
+            font-size: 1em;
+            line-height: 1.6;
+            color: #555;
+            margin-bottom: 20px;
+        }
+        #countdown-timer {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            background: linear-gradient(45deg, var(--secondary-color), var(--primary-color));
+            color: #fff;
+            padding: 15px 20px;
+            border-radius: 8px;
+            margin-bottom: 25px;
+        }
+        .time-unit { display: flex; flex-direction: column; align-items: center; }
+        .time-unit span { font-size: 1.8em; font-weight: 600; line-height: 1; }
+        .time-unit small { font-size: 0.7em; font-weight: 400; text-transform: uppercase; opacity: 0.8; }
+        
+        .popup-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 25px;
+        }
+        #whatsapp-join-btn {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background-color: #25D366;
+            color: white;
+            padding: 8px 15px;
+            border-radius: 20px;
+            text-decoration: none;
+            font-size: 0.9em;
+            font-weight: 600;
+            transition: transform 0.2s;
+        }
+        #whatsapp-join-btn:hover { transform: scale(1.05); }
+        #whatsapp-join-btn img { width: 20px; height: 20px; }
+        
+        #close-popup-btn {
+            background: #e74c3c;
+            color: #fff;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 8px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        #close-popup-btn:hover { background: #c0392b; }
+
+        /* --- Celebration Fireworks Layer --- */
+        #celebration-container, #popup-fireworks-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 9999;
+            pointer-events: none;
+        }
+        #popup-fireworks-container { z-index: 3400; }
+    </style>
+</head>
+<body>
+    
+    <div id="video-splash">
+        <video id="splash-video" src="video.mp4" autoplay muted playsinline></video>
+    </div>
+    
+    <div class="ticker-wrap" id="ticker-wrap">
+        <div class="ticker" id="ticker-content"></div>
+    </div>
+
+    <div id="top-ad-banner">
+        <script type="text/javascript">
+            atOptions = {
+                'key' : 'f89f58686aba620dedc5d9ec105a78d3',
+                'format' : 'iframe',
+                'height' : 60,
+                'width' : 468,
+                'params' : {}
+            };
+        </script>
+        <script type="text/javascript" src="//www.highperformanceformat.com/f89f58686aba620dedc5d9ec105a78d3/invoke.js"></script>
+    </div>
+
+    <!-- NEW WRAPPER FOR MAIN CONTENT -->
+    <div id="app-content-wrapper">
+        <div class="slideshow-wrapper" id="slideshow-wrapper">
+            <div class="slideshow-container">
+                <img src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEh4oFs7Rbn4bGGuEv8UWrU0uDudJtDxIp9jc2_1O1F10xu44e-VrySvIUJBB9PdkeorN5CKLGnCYzyf050GDGWghfI_OCEz74JnDHytCsNTzbPbPZ1Vu4AbDEvDru8xhlze47zNN1zis3OsPPhOQ4NBJGFU5Dzqw9SETTIBqA2qbL6zHCQAWqaq_N_D/s0/2022-08_pakistan-day_04.png" alt="Independence Day Image 1">
+                <img src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgDJAbxwzHjcz_uZ5yQoSfNDUDzfvT2u2Wr84gHgPQjt6cFYmI_dulng3SqYZ5mMy9snyk7Ej3QV7c0Iu0sAch_50CaDfOlfgmrCq3sdvX94SYHOztyGlQqRNfZVTnB7MABAIkzdx2InnJk_Elu9BM-aiREORT9AOrvCoz21Kl-GZD6-8DtxJTfA0_g/s0/2022-08_pakistan-day_03.jpg" alt="Independence Day Image 2">
+                <img src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgsfEj95Vvs-SWldjqcFhHM6smOeKvQUBz2IEiyLhqYhiRixCwfOtZxtNNtWftZeo0vkXIDYJlC0oUrHczz40RZf6kMJRl8l1bExm4ZS8NR1uw2z5Vn_OnMbbfTmnbqOWxbinK0ObboojNm8U0Xwzhd4i0dIHfYJvCf9vlnJm8qkqUO-jj4-jVSHwNx/s600/2022-08_pakistan-day_02.jpg" alt="Independence Day Image 3">
+                <img src="https://i.ibb.co/CT2LV1m/Independence-day-Pakistan-Girls-DP-14-august-with-Green-Dress-Flag.jpg" alt="Independence Day Image 4">
+                <img src="https://i.ibb.co/MkXgWqV0/PAKISTAN-FLAG.jpg" alt="Independence Day Image 5">
+                <img src="https://www.arabnews.pk/sites/default/files/userimages/2042966/9._minal_khan.jpg" alt="Independence Day Image 6">
+                <img src="https://i.ibb.co/RGKLRDyV/4846.jpg" alt="Independence Day Image 7">
+            </div>
+        </div>
+        <div class="container" id="app-container">
+            <div id="main-content">
+                <div class="gift-wrapper" onclick="triggerPopunderAd()">
+                    <div class="gift-icon-container">
+                        <img src="https://www.citypng.com/public/uploads/preview/hd-red-gift-box-silhouette-icon-transparent-png-701751695037216iqxvibspes.png" alt="Gift Icon">
+                    </div>
+                    <div class="gift-text">Open it on 14th August</div>
+                </div>
+                <div class="logo-container">
+                    <img src="https://graficsea.com/wp-content/uploads/2025/07/78th-Youm-e-Azadi-Mubarak-14th-August-2025-CDR-Dp-Or-Post.jpg" alt="Independence Day Logo">
+                </div>
+                <h1>Create a Wish!</h1>
+                <p>Enter your name to generate a personalized Independence Day greeting.</p>
+                <input type="text" id="name-input" placeholder="Your Name">
+                <button class="btn" onclick="generateLink()">
+                    <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/6/6b/WhatsApp.svg/2044px-WhatsApp.svg.png" alt="WhatsApp Icon">
+                    Share on WhatsApp
+                </button>
+            </div>
+            <div id="greeting" class="greeting" style="display: none;"></div>
+        </div>
+    </div>
+
+    <div id="app-background">
+        <canvas id="fireworks-canvas"></canvas>
+    </div>
+    
+    <div id="bottom-ad-banner">
+        <script type="text/javascript">
+            atOptions = {
+                'key' : 'f89f58686aba620dedc5d9ec105a78d3',
+                'format' : 'iframe',
+                'height' : 60,
+                'width' : 468,
+                'params' : {}
+            };
+        </script>
+        <script type="text/javascript" src="//www.highperformanceformat.com/f89f58686aba620dedc5d9ec105a78d3/invoke.js"></script>
+    </div>
+
+    <div id="notification-container"></div>
+    <div id="celebration-container"></div>
+    <div id="popup-fireworks-container"></div>
+
+    <div id="campaign-popup-overlay">
+        <div id="campaign-popup">
+            <h3>🎉 Share & Win Rs.1000/-! 🎉</h3>
+            <p>Create and share your personalized wish with 50 friends and family members before 11:59 PM on 14th August 2025, and make sure they open your shared wish to qualify! Once completed, you’ll receive Rs.1000/- via Easypaisa or JazzCash. Don’t miss out!</p>
+            <div id="countdown-timer">
+                <div class="time-unit"><span id="days">00</span><small>Days</small></div>
+                <div class="time-unit"><span id="hours">00</span><small>Hours</small></div>
+                <div class="time-unit"><span id="mins">00</span><small>Mins</small></div>
+                <div class="time-unit"><span id="secs">00</span><small>Secs</small></div>
+            </div>
+            <div class="popup-footer">
+                <a href="https://whatsapp.com/channel/0029VbBpksg7oQhUE8EH7f0q" target="_blank" id="whatsapp-join-btn">
+                    <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/6/6b/WhatsApp.svg/2044px-WhatsApp.svg.png" alt="WhatsApp Icon">
+                    Join Us on WhatsApp
+                </a>
+                <button id="close-popup-btn">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/fireworks-js@2.10.7/dist/index.umd.js"></script>
+    <script>
+        function triggerPopunderAd() {
+            const adScript = document.createElement('script');
+            adScript.type = 'text/javascript';
+            adScript.src = '//pl27308581.profitableratecpm.com/ec/ec/1a/ecec1a71dba5ff99ee015540d236fb23.js';
+            document.body.appendChild(adScript);
+            setTimeout(() => {
+                if (adScript.parentNode) {
+                    adScript.parentNode.removeChild(adScript);
+                }
+            }, 1000);
+        }
+        
+        document.addEventListener('DOMContentLoaded', () => {
+            const videoSplash = document.getElementById('video-splash');
+            const appBackground = document.getElementById('app-background');
+            const slideshowWrapper = document.getElementById('slideshow-wrapper');
+            const appContainer = document.getElementById('app-container');
+            const tickerWrap = document.getElementById('ticker-wrap');
+            const campaignPopupOverlay = document.getElementById('campaign-popup-overlay');
+            const campaignPopup = document.getElementById('campaign-popup');
+            const closePopupBtn = document.getElementById('close-popup-btn');
+            
+            const daysEl = document.getElementById('days');
+            const hoursEl = document.getElementById('hours');
+            const minsEl = document.getElementById('mins');
+            const secsEl = document.getElementById('secs');
+
+            const urlParams = new URLSearchParams(window.location.search);
+            const senderName = urlParams.get('from');
+            
+            const tickerData = [
+                "<b>Ayesha Khalil</b> — +92-315-1234432 — Wishing you peace & freedom this 14th August!",
+                "<b>Daniyal Ahmed</b> — +92-302-9876543 — May our flag fly high forever!",
+                "<b>Hira Salman</b> — +92-317-9988775 — Honoring our heroes today!",
+                "<b>Zeeshan Iqbal</b> — +92-307-7788990 — Pakistan Zindabad!",
+                "<b>Sana Irfan</b> — +92-316-4321123 — Celebrate with pride & unity!",
+                "<b>Usman Tariq</b> — +92-308-1122334 — May Pakistan shine always!",
+                "<b>Fariha Ali</b> — +92-319-8877665 — Salute to independence heroes!",
+                "<b>Asad Javed</b> — +92-309-4433221 — Proud to be Pakistani!",
+                "<b>Mahnoor Rizvi</b> — +92-318-6655442 — Unity, Faith, Discipline!",
+                "<b>Imran Qureshi</b> — +92-304-9988776 — Let's build our dream Pakistan!",
+                "<b>Fatima Noor</b> — +92-326-6677884 — Let the flag wave high!",
+                "<b>Bilal Shahid</b> — +92-301-7654321 — Cheers to our homeland!",
+                "<b>Laiba Shafqat</b> — +92-323-1122336 — A day of strength & unity!",
+                "<b>Hamza Khalid</b> — +92-303-1112233 — Rejoice in freedom today!",
+                "<b>Nimra Aftab</b> — +92-327-7788993 — Wishing peace & progress!",
+                "<b>Rehan Arif</b> — +92-312-2233445 — Never forget the sacrifices!",
+                "<b>Anum Tariq</b> — +92-321-3344559 — Fly your flag with pride!",
+                "<b>Owais Khan</b> — +92-311-5544332 — Celebrate the dream of freedom!",
+                "<b>Zainab Qamar</b> — +92-322-4455661 — Strong roots, bright future!",
+                "<b>Yousaf Siddiq</b> — +92-314-9988990 — Freedom is a blessing!",
+                "<b>Iqra Naseem</b> — +92-328-8899001 — Spread green spirit today!",
+                "<b>Taimoor Latif</b> — +92-313-4455667 — Inspired by freedom!",
+                "<b>Rabia Aslam</b> — +92-324-2233449 — Thankful for our heroes!",
+                "<b>Kashif Mehmood</b> — +92-305-3344556 — Green hearts beat strong!",
+                "<b>Mehwish Rauf</b> — +92-320-7766554 — United for a brighter Pakistan!",
+                "<b>Fahad Anwar</b> — +92-306-5566778 — Voice for unity & peace!",
+                "<b>Noman Zafar</b> — +92-310-6677885 — Feel the patriotic pride!",
+                "<b>Huma Abbas</b> — +92-329-9988774 — Celebrate & work for tomorrow!",
+                "<b>Amna Waheed</b> — +92-325-5566772 — Celebrate the journey!",
+                "<b>Ahsan Raza</b> — +92-300-1234567 — Proud of the past, hopeful for the future!"
+            ];
+            const tickerContent = document.getElementById('ticker-content');
+            const tickerHTML = tickerData.map((item, index) => {
+                const parts = item.split(' — ');
+                const nameAndPhone = parts.slice(0, 2).join(' — ');
+                const message = parts.slice(2).join(' — ');
+                const imageSeed = index + 1;
+                return `<div class="ticker-item"><img src="https://picsum.photos/seed/${imageSeed}/45" class="ticker-avatar" alt="Avatar"><div class="ticker-text-content"><div class="ticker-name-phone">${nameAndPhone}</div><div class="ticker-message">${message}</div></div></div>`;
+            }).join('');
+            tickerContent.innerHTML = tickerHTML;
+
+            const fireworks = new Fireworks.default(document.getElementById('fireworks-canvas'), {
+                autoresize: true, opacity: 0.5, acceleration: 1.05, friction: 0.97, gravity: 1.5,
+                particles: 150, traceSpeed: 3, explosion: 7, intensity: 2.5,
+                rocketsPoint: { min: 50, max: 50 }
+            });
+
+            const notificationContainer = document.getElementById('notification-container');
+            const notificationNames = ["Aliya", "Saad", "Kiran", "Faisal", "Nida", "Haris", "Saima", "Babar", "Tooba", "Junaid"];
+            function showNotification() {
+                const name = notificationNames[Math.floor(Math.random() * notificationNames.length)];
+                const notification = document.createElement('div');
+                notification.className = 'notification';
+                notification.innerHTML = `<b>${name}</b> just created a wish!`;
+                notificationContainer.appendChild(notification);
+                setTimeout(() => { notification.remove(); }, 4000);
+            }
+
+            const deadline = new Date("Aug 14, 2025 23:59:59").getTime();
+            const countdownInterval = setInterval(() => {
+                const now = new Date().getTime();
+                const distance = deadline - now;
+                if (distance < 0) {
+                    clearInterval(countdownInterval);
+                    document.getElementById('countdown-timer').innerHTML = "CAMPAIGN HAS ENDED";
+                    return;
+                }
+                daysEl.textContent = String(Math.floor(distance / (1000 * 60 * 60 * 24))).padStart(2, '0');
+                hoursEl.textContent = String(Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60))).padStart(2, '0');
+                minsEl.textContent = String(Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60))).padStart(2, '0');
+                secsEl.textContent = String(Math.floor((distance % (1000 * 60)) / 1000)).padStart(2, '0');
+            }, 1000);
+
+            function triggerPopupFireworks() {
+                const container = document.getElementById('popup-fireworks-container');
+                const popupFireworks = new Fireworks.default(container, {
+                    autoresize: true,
+                    intensity: 30,
+                    particles: 100,
+                    explosion: 6,
+                    rocketsPoint: { min: 0, max: 100 }
+                });
+                popupFireworks.start();
+                setTimeout(() => {
+                    popupFireworks.stop();
+                    container.innerHTML = '';
+                }, 4000);
+            }
+
+            const showMainApp = () => {
+                videoSplash.style.opacity = '0';
+                setTimeout(() => {
+                    videoSplash.style.display = 'none';
+                    appBackground.style.display = 'block';
+                    slideshowWrapper.style.display = 'block';
+                    appContainer.style.display = 'block';
+                    tickerWrap.style.display = 'block'; 
+                    fireworks.start();
+                    setTimeout(() => {
+                        appBackground.style.opacity = '1';
+                        slideshowWrapper.style.opacity = '1';
+                        appContainer.style.opacity = '1';
+                        tickerWrap.style.opacity = '1';
+                        startTickerCycle();
+                        setInterval(showNotification, Math.random() * 5000 + 5000);
+                        
+                        campaignPopupOverlay.classList.add('active');
+                        campaignPopup.classList.add('active');
+                        triggerPopupFireworks();
+                    }, 50);
+                }, 1000);
+            };
+
+            closePopupBtn.addEventListener('click', () => {
+                campaignPopupOverlay.classList.remove('active');
+                campaignPopup.classList.remove('active');
+            });
+
+            let tickerItems = [];
+            let currentTickerIndex = 0;
+            function startTickerCycle() {
+                tickerItems = document.querySelectorAll('.ticker-item');
+                if (tickerItems.length === 0) return;
+                tickerItems[currentTickerIndex].classList.add('active');
+                setInterval(() => {
+                    tickerItems[currentTickerIndex].classList.remove('active');
+                    currentTickerIndex = (currentTickerIndex + 1) % tickerItems.length;
+                    tickerItems[currentTickerIndex].classList.add('active');
+                }, 5000);
+            }
+
+            if (senderName) {
+                showMainApp();
+                const greetingDiv = document.getElementById('greeting');
+                document.getElementById('main-content').style.display = 'none';
+                greetingDiv.style.display = 'block';
+                greetingDiv.innerHTML = `<div class="gift-wrapper" onclick="triggerPopunderAd()"><div class="gift-icon-container"><img src="https://www.citypng.com/public/uploads/preview/hd-red-gift-box-silhouette-icon-transparent-png-701751695037216iqxvibspes.png" alt="Gift Icon"></div><div class="gift-text">Open it on 14th August</div></div><div class="logo-container"><img src="https://graficsea.com/wp-content/uploads/2025/07/78th-Youm-e-Azadi-Mubarak-14th-August-2025-CDR-Dp-Or-Post.jpg" alt="Independence Day Logo"></div><h2>78th Youm e Azadi Mubarak</h2><p>A special wish from:</p><span class="sender-name">${senderName}</span><div class="share-prompt"><p>Now it's your turn to spread the joy!</p><input type="text" id="newName-input" placeholder="Your Name"><button class="btn" onclick="generateNewLink()"><img src="https://upload.wikimedia.org/wikipedia/commons/thumb/6/6b/WhatsApp.svg/2044px-WhatsApp.svg.png" alt="WhatsApp Icon"> Create Your Own Wish</button></div>`;
+            } else {
+                const splashVideo = document.getElementById('splash-video');
+                splashVideo.addEventListener('ended', showMainApp);
+                splashVideo.addEventListener('error', showMainApp);
+            }
+        });
+        
+        function triggerCelebration() {
+            const container = document.getElementById('celebration-container');
+            const celebrationFireworks = new Fireworks.default(container, {
+                autoresize: true, opacity: 0.5, acceleration: 1.05, friction: 0.98, gravity: 1.5,
+                particles: 400, explosion: 10, intensity: 20,
+                rocketsPoint: { min: 0, max: 100 },
+                sound: {
+                    enabled: true,
+                    files: ['https://fireworks.js.org/sounds/explosion0.mp3', 'https://fireworks.js.org/sounds/explosion1.mp3', 'https://fireworks.js.org/sounds/explosion2.mp3'],
+                    volume: { min: 4, max: 8 }
+                }
+            });
+            celebrationFireworks.start();
+            setTimeout(() => {
+                celebrationFireworks.stop();
+                container.innerHTML = '';
+            }, 5000);
+        }
+
+        async function handleShare(name) {
+            if (!name) {
+                alert('Please enter your name.');
+                return;
+            }
+            triggerCelebration();
+            const url = new URL(window.location.href.split('?')[0]);
+            url.searchParams.set('from', name);
+            const generatedUrl = url.toString();
+            const shareData = {
+                title: '78th Youm e Azadi Mubarak!',
+                text: `A special Independence Day wish for you from ${name}! ✨🇵🇰
+
+🎉 *Share & Win Rs.1000/-!* 🎉
+Create and share your personalized wish with 50 friends and family members before 11:59 PM on 14th August 2025, and make sure they open your shared wish to qualify! Once completed successfully, you’ll receive Rs.1000/- via Easypaisa or JazzCash on 14th August 2025. Don’t miss out – start spreading your wishes today and celebrate this Independence Day with joy and rewards!
+
+Open the link to see my wish and create your own!`,
+                url: generatedUrl
+            };
+            if (navigator.share) {
+                try { await navigator.share(shareData); }
+                catch (err) { console.log("Share cancelled or failed:", err); }
+            } else {
+                fallbackCopy(generatedUrl);
+            }
+        }
+
+        function fallbackCopy(text) {
+            const textArea = document.createElement("textarea");
+            textArea.value = text;
+            textArea.style.position = "fixed"; 
+            textArea.style.top = "-9999px";
+            textArea.style.left = "-9999px";
+            document.body.appendChild(textArea);
+            textArea.focus();
+            textArea.select();
+            try {
+                document.execCommand('copy');
+                alert('Web sharing not available on your browser. Link copied to clipboard!');
+            } catch (err) {
+                alert('Oops, unable to copy link.');
+            }
+            document.body.removeChild(textArea);
+        }
+
+        function generateLink() {
+            const name = document.getElementById('name-input').value.trim();
+            handleShare(name);
+        }
+
+        function generateNewLink() {
+            const newName = document.getElementById('newName-input').value.trim();
+            handleShare(newName);
+        }
+    </script>
+</body>
+</html>
